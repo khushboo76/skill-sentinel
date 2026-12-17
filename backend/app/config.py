@@ -1,10 +1,14 @@
+from pathlib import Path
 from typing import Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Resolve the local env file from the backend package, not the process cwd.
+    # This keeps SMTP/OAuth settings loaded when Uvicorn is started from the
+    # repository root as well as from the backend directory.
+    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[1] / ".env", extra="ignore")
 
     environment: str = "development"  # set to "production" when deploying
     database_url: str = "sqlite:///./skill_sentinel.db"
