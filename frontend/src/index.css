@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root, [data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #11141b; --panel: #161a22; --raised: #1d222c; --line: #262c38; --cell: #1c212a;
+  --text: #d6dae3; --dim: #8b93a5; --faint: #5f687c;
+  --accent: #7ea2f4; --on-accent: #0e1320;
+  --ok: #79b58a; --up: #5db4d6; --warn: #d8a548; --bad: #df7b52; --dead: #d4607a;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f8; --panel: #ffffff; --raised: #eceef3; --line: #dcdfe6; --cell: #e8eaf0;
+  --text: #1c2130; --dim: #586075; --faint: #8a92a4;
+  --accent: #3a5ccc; --on-accent: #ffffff;
+  --ok: #3f8a56; --up: #1f84a8; --warn: #a97312; --bad: #c2562a; --dead: #b83a57;
+}
+
+@layer base {
+  body { @apply bg-bg text-ink font-sans antialiased; font-size: 14px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+}
+
+@layer components {
+  .panel { @apply border border-line bg-panel rounded; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded border border-line px-3 py-1.5 text-sm text-ink transition-colors hover:bg-raised disabled:pointer-events-none disabled:opacity-50; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent hover:bg-accent hover:opacity-90; }
+  .input { @apply w-full rounded border border-line bg-bg px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none; }
+  .num { @apply font-mono; font-variant-numeric: tabular-nums; }
+}
