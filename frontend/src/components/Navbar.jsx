@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 
-const LINKS = [['/', 'Dashboard'], ['/skills', 'Skills'], ['/recommendations', 'Recommendations'], ['/settings', 'Settings']];
+const LINKS = [['/dashboard', 'Dashboard'], ['/skills', 'Skills'], ['/recommendations', 'Recommendations'], ['/settings', 'Settings']];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -22,7 +22,7 @@ export default function Navbar() {
         </div>
         <nav className="flex min-w-0 gap-1 overflow-x-auto text-sm">
           {LINKS.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === '/'}
+            <NavLink key={to} to={to} end={to === '/dashboard'}
               className={({ isActive }) => `whitespace-nowrap rounded px-2.5 py-1 ${isActive ? 'bg-raised text-ink' : 'text-dim hover:text-ink'}`}>
               {label}
             </NavLink>

@@ -9,6 +9,7 @@ http.interceptors.response.use(
     // A 401 anywhere except the auth screens means the session ended.
     if (err.response?.status === 401 && !err.config.url.startsWith('/auth/')) {
       window.dispatchEvent(new Event('ss-logout'));
+      if (window.location.pathname !== '/login') window.location.replace('/login');
     }
     return Promise.reject(err);
   }

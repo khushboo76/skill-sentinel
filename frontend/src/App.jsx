@@ -5,6 +5,7 @@ import { useAuth } from './auth.jsx';
 import Navbar from './components/Navbar.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
+import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Recommendations from './pages/Recommendations.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
@@ -24,7 +25,7 @@ function VerifyBanner({ email }) {
   );
 }
 
-function Protected() {
+function ProtectedShell() {
   const { user, loading } = useAuth();
   if (loading) return <div className="p-8 text-dim">Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
@@ -43,12 +44,13 @@ export default function App() {
   const { user, loading } = useAuth();
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" replace /> : loading ? null : <Login />} />
+      <Route path="/" element={loading ? null : user ? <Navigate to="/dashboard" replace /> : <Landing />} />
+      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : loading ? null : <Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={loading ? null : <VerifyEmail />} />
-      <Route element={<Protected />}>
-        <Route index element={<Dashboard />} />
+      <Route element={<ProtectedShell />}>
+        <Route path="dashboard" element={<Dashboard />} />
         <Route path="skills" element={<Skills />} />
         <Route path="recommendations" element={<Recommendations />} />
         <Route path="settings" element={<Settings />} />
