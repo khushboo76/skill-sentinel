@@ -17,7 +17,9 @@ class Settings(BaseSettings):
     base_url: str = "http://localhost:5173"
 
     session_cookie_name: str = "ss_session"
-    session_days: int = 7
+    # Sessions are renewed on authenticated profile checks, so active users
+    # stay signed in while an inactive session still expires.
+    session_days: int = 30
     cookie_secure: Optional[bool] = None  # default: on for production or https base_url
     require_email_verification: bool = False
     cors_origins: str = ""  # only needed if the frontend is served from a different origin

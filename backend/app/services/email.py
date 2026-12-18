@@ -31,6 +31,7 @@ def send_email(to: str, subject: str, text: str, html: str | None = None) -> Non
             if settings.smtp_user:
                 server.login(settings.smtp_user, settings.smtp_password)
             server.send_message(msg)
+        log.info("Email accepted by SMTP server for %s: %s", to, subject)
     except Exception:
         log.exception("Could not send email to %s", to)
 

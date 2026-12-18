@@ -93,7 +93,11 @@ def logout():
 
 
 @router.get("/me", response_model=UserOut)
-def me(user: User = Depends(get_current_user)):
+def me(response: Response, user: User = Depends(get_current_user)):
+    # Refresh the cookie whenever the app opens or refreshes the user profile.
+    # This gives active users a rolling session without creating a never-expiring
+    # authentication cookie.
+    _set_session(response, user)
     return UserOut.from_user(user)
 
 
