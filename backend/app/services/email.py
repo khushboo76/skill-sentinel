@@ -1,9 +1,7 @@
-"""Outgoing email. Without SMTP settings the message is written to the log instead,
-so password reset and verification links still work in local development."""
+"""Outgoing email through Resend's HTTPS API."""
 import logging
-import smtplib
-import ssl
-from email.message import EmailMessage
+
+import httpx
 
 from ..config import settings
 
@@ -11,27 +9,24 @@ log = logging.getLogger("skill_sentinel.email")
 
 
 def send_email(to: str, subject: str, text: str, html: str | None = None) -> None:
-    if not settings.smtp_host:
-        log.warning("SMTP is not configured, so this email was not sent.\nTo: %s\nSubject: %s\n\n%s", to, subject, text)
+    if not settings.resend_api_key:
+        log.warning("RESEND_API_KEY is not configured, so this email was not sent.\nTo: %s\nSubject: %s\n\n%s", to, subject, text)
         return
-    msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = settings.smtp_from, to, subject
-    msg.set_content(text)
+    payload = {"from": settings.email_from, "to": [to], "subject": subject, "text": text}
     if html:
-        msg.add_alternative(html, subtype="html")
+        payload["html"] = html
     try:
-        ctx = ssl.create_default_context()
-        if settings.smtp_security == "ssl":
-            server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=15, context=ctx)
-        else:
-            server = smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15)
-            if settings.smtp_security == "starttls":
-                server.starttls(context=ctx)
-        with server:
-            if settings.smtp_user:
-                server.login(settings.smtp_user, settings.smtp_password)
-            server.send_message(msg)
-        log.info("Email accepted by SMTP server for %s: %s", to, subject)
+        response = httpx.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+            json=payload,
+            timeout=15,
+        )
+        response.raise_for_status()
+        message_id = response.json().get("id", "unknown")
+        log.info("Email accepted by Resend for %s: %s (id=%s)", to, subject, message_id)
+    except httpx.HTTPStatusError as exc:
+        log.error("Resend rejected email to %s: HTTP %s %s", to, exc.response.status_code, exc.response.text)
     except Exception:
         log.exception("Could not send email to %s", to)
 

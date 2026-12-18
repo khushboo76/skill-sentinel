@@ -28,8 +28,8 @@ def _check_production_settings() -> None:
         problems.append("BASE_URL must be the public https:// address")
     if problems:
         raise RuntimeError("Refusing to start in production: " + "; ".join(problems))
-    if not settings.smtp_host:
-        log.warning("SMTP_HOST is not set: password reset and verification emails will only be logged.")
+    if not settings.resend_api_key:
+        log.warning("RESEND_API_KEY is not set: password reset and verification emails will only be logged.")
 
 
 @asynccontextmanager

@@ -8,7 +8,7 @@ os.environ.update({
     "GOOGLE_CLIENT_ID": "test-client.apps.googleusercontent.com",
     "GITHUB_CLIENT_ID": "gh-client", "GITHUB_CLIENT_SECRET": "gh-secret",
     "BASE_URL": "http://localhost:5173",
-    "SMTP_HOST": "",
+    "RESEND_API_KEY": "",
 })
 
 import pytest  # noqa: E402

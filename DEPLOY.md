@@ -44,15 +44,14 @@ For local development make a second OAuth App with callback `http://localhost:51
 
 ## 5. Email (password reset and verification)
 
-Use any SMTP provider. Verify your sending domain with them (SPF/DKIM records), or mail will land in spam.
+Use Resend's HTTPS API. Create an API key, verify your sending domain, and set:
 
-| Provider | SMTP_HOST | SMTP_PORT | SMTP_SECURITY | SMTP_USER / SMTP_PASSWORD |
-|---|---|---|---|---|
-| Resend | `smtp.resend.com` | 465 | `ssl` | `resend` / your API key |
-| Brevo | `smtp-relay.brevo.com` | 587 | `starttls` | your Brevo login / SMTP key |
-| Amazon SES | your region's SMTP endpoint | 587 | `starttls` | SMTP credentials |
+```text
+RESEND_API_KEY=re_...
+EMAIL_FROM=Skill Sentinel <no-reply@your-verified-domain.com>
+```
 
-Set `SMTP_FROM` to an address on the verified domain.
+For initial testing, use `onboarding@resend.dev` as the sender where permitted. Use an address on your verified domain for production.
 
 ## 6. Start it
 
@@ -87,7 +86,7 @@ Do these once, in a private window:
 ## Limits to know about
 
 - **One app instance.** Syncs run inside the process and the login rate limiter is in memory. Running several copies needs Redis and a task queue (items 5 on your later-versions list).
-- **Email is a dependency.** Without working SMTP, nobody can reset a password. With `REQUIRE_EMAIL_VERIFICATION=true`, nobody new can sign up by email either (Google sign-in still works).
+- **Email is a dependency.** Without a working Resend API key, nobody can reset a password. With `REQUIRE_EMAIL_VERIFICATION=true`, nobody new can sign up by email either (Google sign-in still works).
 - **Unofficial LeetCode API.** It can change or rate-limit without notice.
 
 ## Render, Railway, Fly.io
