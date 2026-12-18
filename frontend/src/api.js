@@ -37,8 +37,6 @@ export const api = {
   me: () => get('/auth/me'),
   forgot: (email) => post('/auth/forgot-password', { email }),
   reset: (token, password) => post('/auth/reset-password', { token, password }),
-  verifyEmail: (token) => post('/auth/verify-email', { token }),
-  resendVerification: (email) => post('/auth/resend-verification', { email }),
   changePassword: (current_password, new_password) => post('/auth/change-password', { current_password, new_password }),
   // linked accounts
   githubAuthorize: () => get('/integrations/github/authorize'),

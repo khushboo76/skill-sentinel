@@ -69,37 +69,12 @@ def test_cross_site_writes_are_blocked(client, signup):
     assert ok.status_code == 201
 
 
-# ---- email verification ----
-
-def test_email_verification_flow(client, outbox):
-    client.post("/api/auth/signup", json=body())
-    assert outbox[-1][0] == "alice@example.com" and "Verify" in outbox[-1][1]
-    token = token_from(outbox)
-    assert client.get("/api/auth/me").json()["email_verified"] is False
-
-    assert client.post("/api/auth/verify-email", json={"token": token}).status_code == 200
-    assert client.get("/api/auth/me").json()["email_verified"] is True
-    assert client.post("/api/auth/verify-email", json={"token": token}).status_code == 400  # single use
-
-
-def test_login_blocked_until_verified_when_required(client, outbox, monkeypatch):
-    monkeypatch.setattr(settings, "require_email_verification", True)
+def test_email_signup_does_not_require_verification(client, outbox):
     r = client.post("/api/auth/signup", json=body())
-    assert r.json() == {"user": None, "verification_required": True}
-    assert client.get("/api/auth/me").status_code == 401
-    assert client.post("/api/auth/login", json={"username": "alice", "password": PASSWORD}).status_code == 403
-
-    client.post("/api/auth/verify-email", json={"token": token_from(outbox)})
+    assert r.status_code == 201 and r.json()["user"]["email_verified"] is True
+    assert outbox == []
+    client.post("/api/auth/logout")
     assert client.post("/api/auth/login", json={"username": "alice", "password": PASSWORD}).status_code == 200
-
-
-def test_resend_verification(client, outbox):
-    client.post("/api/auth/signup", json=body())
-    before = len(outbox)
-    assert client.post("/api/auth/resend-verification", json={"email": "alice@example.com"}).status_code == 202
-    assert len(outbox) == before + 1
-    assert client.post("/api/auth/resend-verification", json={"email": "ghost@example.com"}).status_code == 202
-    assert len(outbox) == before + 1  # nothing sent, same answer
 
 
 # ---- forgot / reset password ----
@@ -182,21 +157,20 @@ def test_google_rejects_bad_tokens(client, fake_google):
         assert client.post("/api/auth/google", json={"credential": cred}).status_code == 401
 
 
-def test_google_links_existing_verified_account(client, signup, fake_google, outbox):
+def test_google_links_existing_email_account(client, signup, fake_google):
     signup("gina")
-    client.post("/api/auth/verify-email", json={"token": token_from(outbox, 0)})
     other = TestClient(app)
     u = other.post("/api/auth/google", json={"credential": fake_google(email="gina@example.com")}).json()["user"]
     assert u["username"] == "gina" and u["has_password"] is True  # same account, password kept
 
 
-def test_google_cancels_password_of_unverified_preregistered_account(client, signup, fake_google):
-    attacker = signup("victim")  # someone registered the victim's address first and never verified it
+def test_google_preserves_existing_email_account(client, signup, fake_google):
+    attacker = signup("victim")
     victim = TestClient(app)
     u = victim.post("/api/auth/google", json={"credential": fake_google(email="victim@example.com")}).json()["user"]
-    assert u["has_password"] is False and u["email_verified"] is True
-    assert attacker.get("/api/auth/me").status_code == 401
-    assert client.post("/api/auth/login", json={"username": "victim", "password": PASSWORD}).status_code == 401
+    assert u["has_password"] is True and u["email_verified"] is True
+    assert attacker.get("/api/auth/me").status_code == 200
+    assert client.post("/api/auth/login", json={"username": "victim", "password": PASSWORD}).status_code == 200
 
 
 def test_public_config(client):

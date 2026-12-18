@@ -42,7 +42,7 @@ Keep `.env` open; the next steps fill it in. In `.env` set `DOMAIN`, `BASE_URL` 
 
 For local development make a second OAuth App with callback `http://localhost:5173/api/integrations/github/callback`. The app only asks for `read:user`, so it can't see private repos or code.
 
-## 5. Email (password reset and verification)
+## 5. Email (password reset)
 
 Use any SMTP provider. Verify your sending domain with them (SPF/DKIM records), or mail will land in spam.
 
@@ -69,7 +69,7 @@ The app refuses to start in production with a weak `SECRET_KEY` or a non-https `
 
 Do these once, in a private window:
 
-1. Sign up with email and password, and open the verification link from the email.
+1. Sign up with email and password, then sign in immediately.
 2. Sign out, use **Forgot password**, and complete the reset.
 3. **Continue with Google**.
 4. Settings → **Connect GitHub**, then Sync.
@@ -87,7 +87,7 @@ Do these once, in a private window:
 ## Limits to know about
 
 - **One app instance.** Syncs run inside the process and the login rate limiter is in memory. Running several copies needs Redis and a task queue (items 5 on your later-versions list).
-- **Email is a dependency.** Without working SMTP, nobody can reset a password. With `REQUIRE_EMAIL_VERIFICATION=true`, nobody new can sign up by email either (Google sign-in still works).
+- **Email is a dependency.** Without working SMTP, nobody can reset a password. Email signup and Google sign-in do not require email verification.
 - **Unofficial LeetCode API.** It can change or rate-limit without notice.
 
 ## Render, Railway, Fly.io

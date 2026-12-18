@@ -21,7 +21,6 @@ class Settings(BaseSettings):
     # stay signed in while an inactive session still expires.
     session_days: int = 30
     cookie_secure: Optional[bool] = None  # default: on for production or https base_url
-    require_email_verification: bool = False
     cors_origins: str = ""  # only needed if the frontend is served from a different origin
     static_dir: str = ""  # built frontend; the Docker image sets this
 

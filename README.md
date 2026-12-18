@@ -24,11 +24,11 @@ uvicorn app.main:app --reload
 cd frontend && npm install && npm run dev
 ```
 
-Create an account, then connect GitHub and LeetCode in Settings. In development, verification and password-reset emails are printed in the backend terminal, so those flows work without any email setup.
+Create an account, then connect GitHub and LeetCode in Settings. Password-reset emails are sent through the configured SMTP provider.
 
 ## Accounts and sign-in
 
-- **Email and password**, with bcrypt hashing, a password policy (8+ characters, a letter and a number), login rate limiting, and email verification (set `REQUIRE_EMAIL_VERIFICATION=true` to make it mandatory).
+- **Email and password**, with bcrypt hashing, a password policy (8+ characters, a letter and a number), and login rate limiting.
 - **Forgot password:** emailed single-use link, valid for 1 hour. Resetting or changing a password signs out every other device.
 - **Sign in with Google:** needs `GOOGLE_CLIENT_ID`. An existing account with the same verified email is linked automatically.
 - **Sessions** are an httpOnly, SameSite cookie, not something JavaScript can read. State-changing API calls from other sites are refused.
@@ -54,7 +54,6 @@ How the data is read:
 | `DATABASE_URL` | SQLite file | Any SQLAlchemy URL; production uses Postgres |
 | `SECRET_KEY` | dev value | Signs sessions and encrypts GitHub tokens. 32+ random characters in production |
 | `BASE_URL` | `http://localhost:5173` | The address people open; used in emails and the GitHub callback |
-| `REQUIRE_EMAIL_VERIFICATION` | `false` | Block sign-in until the email is verified |
 | `GOOGLE_CLIENT_ID` | empty | Enables the Google button |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | empty | Enables Connect GitHub |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` | empty | Outgoing email; without a host, emails are logged |
@@ -71,7 +70,7 @@ See **DEPLOY.md**: `docker compose up -d --build` gives you the app, Postgres an
 cd backend && source .venv/bin/activate && pytest
 ```
 
-Covers auth (sessions, verification, reset, Google, rate limits, cross-site blocking), account linking, sync gating, scoring, database upgrades and the cleanup tool.
+Covers auth (sessions, reset, Google, rate limits, cross-site blocking), account linking, sync gating, scoring, database upgrades and the cleanup tool.
 
 ## Dependencies
 

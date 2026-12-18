@@ -1,5 +1,4 @@
-"""Outgoing email. Without SMTP settings the message is written to the log instead,
-so password reset and verification links still work in local development."""
+"""Outgoing password-reset and account-notification email."""
 import logging
 import smtplib
 import ssl
@@ -46,14 +45,6 @@ def _html(heading: str, body: str, url: str, button: str) -> str:
             f'<p><a href="{url}" style="display:inline-block;background:#3a5ccc;color:#fff;padding:10px 16px;'
             f'border-radius:4px;text-decoration:none">{button}</a></p>'
             f'<p style="color:#586075;font-size:13px">Or paste this link into your browser:<br>{url}</p></div>')
-
-
-def send_verification(to: str, token: str) -> None:
-    url = _link("verify-email", token)
-    send_email(to, "Verify your email for Skill Sentinel",
-               f"Confirm your email address to finish setting up Skill Sentinel:\n\n{url}\n\nThe link works for 24 hours. "
-               "If you didn't create an account, ignore this email.",
-               _html("Confirm your email", "Confirm your address to finish setting up Skill Sentinel. The link works for 24 hours.", url, "Verify email"))
 
 
 def send_password_reset(to: str, token: str) -> None:

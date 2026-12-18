@@ -158,9 +158,7 @@ export default function Settings() {
       </Panel>
 
       <Panel title="Account">
-        <Row name="Email" action={!user.email_verified ? <button className="btn" disabled={busy} onClick={() => run(async () => ok((await api.resendVerification(user.email)).message))}>Resend link</button> : null}>
-          <span className="text-ink">{user.email}</span> · {user.email_verified ? <span className="text-ok">verified</span> : <span className="text-warn">not verified</span>}
-        </Row>
+        <Row name="Email"><span className="text-ink">{user.email}</span></Row>
         <Row name="Google">{user.google_linked ? 'Linked: you can sign in with Google.' : 'Not linked. Signing in with Google using this email links it automatically.'}</Row>
         <div className="pt-3">
           <div className="text-sm font-medium">{user.has_password ? 'Change password' : 'Add a password'}</div>

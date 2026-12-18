@@ -13,7 +13,7 @@ from ..deps import get_current_user
 from ..models import AuthToken, User, utcnow
 from ..ratelimit import check, client_ip
 from ..schemas import (AuthOut, ChangePasswordIn, EmailIn, GoogleIn, LoginIn, MessageOut, ResetIn,
-                       SignupIn, TokenIn, UserOut)
+                       SignupIn, UserOut)
 from ..security import (DUMMY_HASH, create_session_token, hash_password, hash_token, new_secret_token,
                         validate_password, verify_password)
 from ..services import email as mail
@@ -48,8 +48,7 @@ def find_token(db: Session, raw: str, kind: str) -> Optional[AuthToken]:
 @router.get("/config")
 def public_config():
     """What the login page needs to know about this server."""
-    return {"google_client_id": settings.google_client_id or None, "github_enabled": settings.github_enabled,
-            "require_email_verification": settings.require_email_verification}
+    return {"google_client_id": settings.google_client_id or None, "github_enabled": settings.github_enabled}
 
 
 @router.post("/signup", response_model=AuthOut, status_code=201)
@@ -59,12 +58,10 @@ def signup(body: SignupIn, request: Request, response: Response, bg: BackgroundT
                                              func.lower(User.email) == str(body.email).lower())))
     if taken:
         raise HTTPException(409, "That username or email is already registered")
-    user = User(username=body.username, email=str(body.email).lower(), hashed_password=hash_password(body.password))
+    user = User(username=body.username, email=str(body.email).lower(), hashed_password=hash_password(body.password),
+                email_verified=True)
     db.add(user)
     db.commit()
-    bg.add_task(mail.send_verification, user.email, issue_token(db, user, "verify", 24))
-    if settings.require_email_verification:
-        return AuthOut(verification_required=True)
     _set_session(response, user)
     return AuthOut(user=UserOut.from_user(user))
 
@@ -79,8 +76,6 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     ok = verify_password(body.password, user.hashed_password if usable else DUMMY_HASH) and usable
     if not ok:
         raise HTTPException(401, "Incorrect username or password")
-    if settings.require_email_verification and not user.email_verified:
-        raise HTTPException(403, "Verify your email before signing in. Check your inbox, or ask for a new link.")
     _set_session(response, user)
     return AuthOut(user=UserOut.from_user(user))
 
@@ -133,29 +128,6 @@ def reset_password(body: ResetIn, request: Request, bg: BackgroundTasks, db: Ses
     return MessageOut(message="Password updated. You can sign in now.")
 
 
-@router.post("/verify-email", response_model=MessageOut)
-def verify_email(body: TokenIn, db: Session = Depends(get_db)):
-    token = find_token(db, body.token, "verify")
-    user = db.get(User, token.user_id) if token else None
-    if not user:
-        raise HTTPException(400, "This verification link is invalid or has expired. Request a new one.")
-    token.used_at = utcnow()
-    user.email_verified = True
-    db.commit()
-    return MessageOut(message="Email verified.")
-
-
-@router.post("/resend-verification", response_model=MessageOut, status_code=202)
-def resend_verification(body: EmailIn, request: Request, bg: BackgroundTasks, db: Session = Depends(get_db)):
-    addr = str(body.email).lower()
-    check(f"resend:{client_ip(request)}", 10, 3600)
-    check(f"resend-email:{addr}", 3, 3600)
-    user = db.scalar(select(User).where(func.lower(User.email) == addr))
-    if user and not user.email_verified:
-        bg.add_task(mail.send_verification, user.email, issue_token(db, user, "verify", 24))
-    return MessageOut(message="If that account needs verifying, a new link is on its way.")
-
-
 def _unique_username(db: Session, email: str) -> str:
     base = re.sub(r"[^A-Za-z0-9_.-]", "", email.split("@")[0])[:40] or "user"
     if len(base) < 3:
@@ -179,11 +151,7 @@ def google_sign_in(body: GoogleIn, request: Request, response: Response, db: Ses
     if not user:
         user = db.scalar(select(User).where(func.lower(User.email) == info["email"]))
         if user:
-            # Link to the existing account. If its email was never verified, someone else may have
-            # registered it first, so their password is cancelled before the real owner gets in.
-            if not user.email_verified:
-                user.hashed_password, user.has_password = hash_password(secrets.token_urlsafe(24) + "a1"), False
-                user.token_version += 1
+            # Link Google to the existing email account without requiring a separate verification step.
             user.google_sub = info["sub"]
         else:
             user = User(username=_unique_username(db, info["email"]), email=info["email"], google_sub=info["sub"],

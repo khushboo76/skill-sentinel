@@ -89,7 +89,6 @@ class UserOut(BaseModel):
 
 class AuthOut(BaseModel):
     user: Optional[UserOut] = None
-    verification_required: bool = False
 
 
 class MessageOut(BaseModel):
