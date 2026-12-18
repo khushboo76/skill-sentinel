@@ -20,7 +20,7 @@ export default function AsciiRain() {
     const draw = () => {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#22c55e';
+      ctx.fillStyle = '#6b7280';
       ctx.font = '16px monospace';
       columns.forEach((y, index) => {
         ctx.fillText(chars[Math.floor(Math.random() * chars.length)], index * 16, y * 16);
@@ -38,5 +38,5 @@ export default function AsciiRain() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-40" />;
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-25" />;
 }
