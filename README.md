@@ -57,8 +57,7 @@ How the data is read:
 | `REQUIRE_EMAIL_VERIFICATION` | `false` | Block sign-in until the email is verified |
 | `GOOGLE_CLIENT_ID` | empty | Enables the Google button |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | empty | Enables Connect GitHub |
-| `RESEND_API_KEY` | empty | Resend API key for outgoing email |
-| `EMAIL_FROM` | `Skill Sentinel <onboarding@resend.dev>` | Sender shown on verification and reset emails |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_SECURITY` | empty | Outgoing email; without a host, emails are logged |
 
 How to get the Google and GitHub keys is in **DEPLOY.md**. For local OAuth testing, register the localhost URLs listed there.
 

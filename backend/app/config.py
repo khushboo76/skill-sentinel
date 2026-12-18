@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Resolve the local env file from the backend package, not the process cwd.
-    # This keeps email/OAuth settings loaded when Uvicorn is started from the
+    # This keeps SMTP/OAuth settings loaded when Uvicorn is started from the
     # repository root as well as from the backend directory.
     model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[1] / ".env", extra="ignore")
 
@@ -30,8 +30,12 @@ class Settings(BaseSettings):
     github_client_secret: str = ""
     github_token: str = ""  # optional server-wide token, used only for accounts without their own
 
-    resend_api_key: str = ""
-    email_from: str = "Skill Sentinel <onboarding@resend.dev>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "Skill Sentinel <no-reply@localhost>"
+    smtp_security: str = "starttls"  # starttls | ssl | none
 
     @property
     def is_production(self) -> bool:
